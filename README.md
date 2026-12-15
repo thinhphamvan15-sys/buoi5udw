@@ -1,16 +1,33 @@
-# React + Vite
+# Letters Social Mini
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Bảng tin lớp học xây dựng với React và Vite. Gồm năm bài viết mẫu, nút Thích,
+và thao tác ẩn/hiện bảng tin.
 
-Currently, two official plugins are available:
+## Chạy trên máy
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+## Đưa lên GitHub Pages
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Workflow tại `.github/workflows/deploy.yml` tự kiểm tra và triển khai trang web
+mỗi khi có commit mới được đẩy lên nhánh `main`.
 
-## Expanding the Oxlint configuration
+1. Tạo một repository trên GitHub và đẩy mã nguồn lên nhánh `main`.
+2. Trong repository, mở **Settings → Pages** và chọn **GitHub Actions** tại
+   phần **Build and deployment → Source**.
+3. Mở tab **Actions**, chờ workflow **Deploy to GitHub Pages** chạy thành công.
+4. Địa chỉ trang web sẽ hiện trong **Settings → Pages** và trong kết quả workflow.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Vite tự đặt đường dẫn tài nguyên theo tên repository khi chạy trên GitHub Actions,
+nên trang hoạt động tại địa chỉ project Pages dạng
+`https://<username>.github.io/<repository>/`.
+
+Chạy kiểm tra trước khi đẩy mã nguồn:
+
+```sh
+npm run lint
+npm run build
+```
