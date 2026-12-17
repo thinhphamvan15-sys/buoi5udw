@@ -1,10 +1,15 @@
-function Header() {
+function Header({ currentPage, onNavigate }) {
   return (
     <header className="header">
       <div className="header-inner">
-        <div className="brand-mark" aria-hidden="true">
+        <button
+          className="brand-mark"
+          type="button"
+          aria-label="Về trang chủ"
+          onClick={() => onNavigate("home")}
+        >
           L
-        </div>
+        </button>
         <div className="header-copy">
           <p className="eyebrow">KHÔNG GIAN KẾT NỐI LỚP HỌC</p>
           <h1>
@@ -12,6 +17,26 @@ function Header() {
           </h1>
           <p className="header-subtitle">Bảng tin lớp Ứng dụng Web</p>
         </div>
+        <nav className="main-navigation" aria-label="Điều hướng chính">
+          <button
+            className={currentPage === "home" ? "is-active" : ""}
+            type="button"
+            aria-current={currentPage === "home" ? "page" : undefined}
+            onClick={() => onNavigate("home")}
+          >
+            <span aria-hidden="true">⌂</span>
+            Trang chủ
+          </button>
+          <button
+            className={currentPage === "profile" ? "is-active" : ""}
+            type="button"
+            aria-current={currentPage === "profile" ? "page" : undefined}
+            onClick={() => onNavigate("profile")}
+          >
+            <img src="/profile-avatar.svg" alt="" />
+            Trang cá nhân
+          </button>
+        </nav>
       </div>
     </header>
   );

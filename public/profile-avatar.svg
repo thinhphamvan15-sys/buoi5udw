@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Avatar minh họa nhân vật">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd7a3"/>
+      <stop offset=".55" stop-color="#ee8e9c"/>
+      <stop offset="1" stop-color="#7868b8"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#79c4bb"/>
+      <stop offset="1" stop-color="#397d78"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="300" rx="150" fill="url(#bg)"/>
+  <circle cx="150" cy="116" r="76" fill="#f3bd91"/>
+  <path d="M75 115c2-69 38-93 78-93 49 0 78 31 76 94-18-15-31-29-38-47-28 28-65 44-116 46z" fill="#4b2f36"/>
+  <path d="M74 112c4 55 34 83 76 83 43 0 73-29 76-82-12 9-23 13-34 16-4-29-8-50-14-64-27 28-61 43-104 47z" fill="#563940"/>
+  <circle cx="120" cy="122" r="5" fill="#3a3031"/>
+  <circle cx="180" cy="122" r="5" fill="#3a3031"/>
+  <path d="M135 158c10 8 20 8 30 0" fill="none" stroke="#b45e67" stroke-width="5" stroke-linecap="round"/>
+  <path d="M150 128c-2 12-4 20-7 26 5 4 12 4 17 0" fill="none" stroke="#d99a75" stroke-width="4" stroke-linecap="round"/>
+  <path d="M49 300c5-64 44-99 101-99s96 35 101 99z" fill="url(#shirt)"/>
+  <path d="M112 203c10 20 26 31 38 31s29-11 38-31" fill="none" stroke="#edf8f5" stroke-width="8"/>
+</svg>

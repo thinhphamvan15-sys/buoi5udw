@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Các thành phần giao diện được kết nối">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f2e9d8"/>
+      <stop offset="1" stop-color="#c5e0d1"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#f8fbf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1020" cy="111" r="145" fill="#fff" opacity=".3"/>
+  <circle cx="161" cy="550" r="160" fill="#e5a56d" opacity=".18"/>
+  <path d="M0 546c218-71 418-57 610-5 193 53 375 56 590-23v157H0z" fill="#498276" opacity=".84"/>
+  <g stroke="#729b88" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 18" fill="none">
+    <path d="M294 322h188"/>
+    <path d="M718 322h188"/>
+    <path d="M600 187v86"/>
+    <path d="M600 389v102"/>
+  </g>
+  <rect x="99" y="228" width="281" height="191" rx="25" fill="url(#card)" stroke="#d3dfd7" stroke-width="4"/>
+  <rect x="128" y="260" width="222" height="25" rx="9" fill="#eaf3ed"/>
+  <circle cx="147" cy="272" r="6" fill="#69a58f"/>
+  <rect x="128" y="308" width="91" height="81" rx="13" fill="#e8f1ff"/>
+  <path d="M144 362l24-27 21 18 17-22 14 29z" fill="#86b9cf"/>
+  <rect x="233" y="311" width="111" height="12" rx="6" fill="#b9c9c1"/>
+  <rect x="233" y="336" width="96" height="10" rx="5" fill="#d8e2dd"/>
+  <rect x="233" y="357" width="82" height="10" rx="5" fill="#d8e2dd"/>
+  <rect x="460" y="167" width="280" height="307" rx="28" fill="url(#card)" stroke="#d3dfd7" stroke-width="4"/>
+  <rect x="490" y="199" width="220" height="31" rx="11" fill="#294f4e"/>
+  <circle cx="507" cy="215" r="7" fill="#d7f284"/>
+  <rect x="490" y="254" width="220" height="72" rx="15" fill="#eef5ef"/>
+  <circle cx="522" cy="290" r="17" fill="#eaa982"/>
+  <rect x="550" y="278" width="133" height="10" rx="5" fill="#77978b"/>
+  <rect x="550" y="298" width="105" height="8" rx="4" fill="#c6d6cc"/>
+  <rect x="490" y="343" width="220" height="93" rx="15" fill="#f2ebff"/>
+  <circle cx="522" cy="382" r="17" fill="#a88bd1"/>
+  <rect x="550" y="370" width="133" height="10" rx="5" fill="#8c7aa8"/>
+  <rect x="550" y="390" width="105" height="8" rx="4" fill="#d3c8e3"/>
+  <rect x="820" y="228" width="281" height="191" rx="25" fill="url(#card)" stroke="#d3dfd7" stroke-width="4"/>
+  <rect x="850" y="260" width="222" height="25" rx="9" fill="#eaf3ed"/>
+  <circle cx="869" cy="272" r="6" fill="#d18d60"/>
+  <rect x="850" y="308" width="222" height="81" rx="13" fill="#fff0db"/>
+  <rect x="870" y="326" width="79" height="47" rx="10" fill="#d68c5f"/>
+  <path d="M965 331h89m-89 20h70m-70 20h50" stroke="#c7a982" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="600" cy="322" r="64" fill="#d7f284"/>
+  <circle cx="600" cy="322" r="48" fill="#315e51"/>
+  <text x="568" y="339" fill="#fff" font-family="Arial,sans-serif" font-size="44" font-weight="800">&lt;/&gt;</text>
+  <g fill="#f9de8d">
+    <circle cx="413" cy="171" r="9"/><circle cx="782" cy="480" r="12"/><circle cx="407" cy="492" r="7"/>
+  </g>
+</svg>

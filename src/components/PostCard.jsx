@@ -1,39 +1,200 @@
-function PostCard({ post, onLike }) {
-  console.log("Render PostCard:", post.id);
+import { useState } from "react";
+
+function PostCard({ post, onReaction, onComment, onShare }) {
+  const [showComments, setShowComments] = useState(false);
+  const [showReactions, setShowReactions] = useState(false);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [shareMessage, setShareMessage] = useState("");
+  const comments = Array.isArray(post.comments) ? post.comments : [];
+  const reactions = [
+    { id: "like", icon: "👍", label: "Thích" },
+    { id: "love", icon: "❤️", label: "Yêu thích" },
+    { id: "haha", icon: "😆", label: "Haha" },
+    { id: "wow", icon: "😮", label: "Wow" },
+    { id: "sad", icon: "😢", label: "Buồn" },
+    { id: "angry", icon: "😡", label: "Phẫn nộ" },
+  ];
+  const activeReaction = reactions.find(
+    (reaction) => reaction.id === post.reaction,
+  );
+
+  function handleCommentSubmit(event) {
+    event.preventDefault();
+    const content = commentDraft.trim();
+    if (!content) return;
+    onComment(post.id, content);
+    setCommentDraft("");
+  }
+
+  async function handleShare() {
+    const shareData = {
+      title: `Bài viết của ${post.author}`,
+      text: post.content,
+      url: window.location.href,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(
+          `${shareData.text}\n${shareData.url}`,
+        );
+        setShareMessage("Đã sao chép liên kết");
+        window.setTimeout(() => setShareMessage(""), 2000);
+      } else {
+        setShareMessage("Không thể sao chép liên kết");
+        window.setTimeout(() => setShareMessage(""), 2000);
+        return;
+      }
+      onShare(post.id);
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        setShareMessage("Chia sẻ không thành công");
+        window.setTimeout(() => setShareMessage(""), 2000);
+      }
+    }
+  }
 
   return (
     <article className="post-card">
       <div className="post-meta">
         <div className="post-author">
-          <span className="avatar" aria-hidden="true">
-            {post.author
-              .split(/\s+/)
-              .slice(-2)
-              .map((name) => name[0])
-              .join("")}
-          </span>
+          {post.author === "CHIẾC XE BAY" ? (
+            <img
+              className="avatar post-avatar-image"
+              src="/profile-avatar.svg"
+              alt=""
+            />
+          ) : (
+            <span className="avatar" aria-hidden="true">
+              {post.author
+                .split(/\s+/)
+                .slice(-2)
+                .map((name) => name[0])
+                .join("")}
+            </span>
+          )}
           <div className="post-author-info">
             <strong>{post.author}</strong>
-            <span>{post.time} · Hôm nay</span>
+            <span>Hôm nay, {post.time}</span>
           </div>
         </div>
-        <span className="post-menu" aria-hidden="true">
-          ···
-        </span>
       </div>
-      <p>{post.content}</p>
+      <p className="post-content">{post.content}</p>
+      {post.image && (
+        <img
+          className="post-image"
+          src={post.image}
+          alt={post.imageAlt || `Ảnh trong bài viết của ${post.author}`}
+          loading="lazy"
+        />
+      )}
       <div className="post-actions">
         <span className="like-count">
           <span className="like-dot" aria-hidden="true">
             ♥
           </span>
           {post.likes} lượt thích
+          {(Number(post.shares) || 0) > 0 && (
+            <span className="share-count">
+              · {post.shares} lượt chia sẻ
+            </span>
+          )}
         </span>
-        <button type="button" onClick={() => onLike(post.id)}>
-          <span aria-hidden="true">♡</span>
-          Thích
-        </button>
+        <div className="post-action-buttons">
+          <div className="reaction-control">
+            <button
+              className={post.reaction ? "is-liked" : ""}
+              type="button"
+              aria-label={activeReaction ? activeReaction.label : "Thích"}
+              aria-pressed={Boolean(post.reaction)}
+              aria-expanded={showReactions}
+              title={activeReaction ? activeReaction.label : "Thích"}
+              onClick={() => setShowReactions((visible) => !visible)}
+            >
+              <span aria-hidden="true">
+                {activeReaction ? activeReaction.icon : "👍"}
+              </span>
+            </button>
+            {showReactions && (
+              <div className="reaction-picker" aria-label="Chọn biểu cảm">
+                {reactions.map((reaction) => (
+                  <button
+                    key={reaction.id}
+                    type="button"
+                    className={post.reaction === reaction.id ? "is-selected" : ""}
+                    title={reaction.label}
+                    aria-label={reaction.label}
+                    onClick={() => {
+                      onReaction(post.id, reaction.id);
+                      setShowReactions(false);
+                    }}
+                  >
+                    {reaction.icon}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-expanded={showComments}
+            onClick={() => setShowComments((visible) => !visible)}
+          >
+            <span aria-hidden="true">💬</span>
+            Bình luận{comments.length > 0 ? ` (${comments.length})` : ""}
+          </button>
+          <button type="button" onClick={handleShare}>
+            <span aria-hidden="true">↗</span>
+            Chia sẻ
+          </button>
+        </div>
       </div>
+      {shareMessage && <p className="share-message" role="status">{shareMessage}</p>}
+      {showComments && (
+        <section className="comments-section" aria-label="Bình luận">
+          {comments.length > 0 ? (
+            <div className="comments-list">
+              {comments.map((comment) => (
+                <div className="comment-item" key={comment.id}>
+                  {comment.author === "CHIẾC XE BAY" ? (
+                    <img src="/profile-avatar.svg" alt="" />
+                  ) : (
+                    <span aria-hidden="true">
+                      {comment.author
+                        .split(/\s+/)
+                        .slice(-2)
+                        .map((name) => name[0])
+                        .join("")}
+                    </span>
+                  )}
+                  <div>
+                    <strong>{comment.author}</strong>
+                    <p>{comment.content}</p>
+                    <small>{comment.time}</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="comments-empty">Chưa có bình luận nào.</p>
+          )}
+          <form className="comment-form" onSubmit={handleCommentSubmit}>
+            <img src="/profile-avatar.svg" alt="" />
+            <input
+              value={commentDraft}
+              onChange={(event) => setCommentDraft(event.target.value)}
+              placeholder="Viết bình luận..."
+              aria-label="Nội dung bình luận"
+              maxLength={280}
+            />
+            <button type="submit" disabled={!commentDraft.trim()}>
+              Gửi
+            </button>
+          </form>
+        </section>
+      )}
     </article>
   );
 }

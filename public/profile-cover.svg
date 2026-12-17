@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="Bình minh bên cây và thư viện">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#183f51"/>
+      <stop offset=".48" stop-color="#4b8c84"/>
+      <stop offset="1" stop-color="#d5bca6"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#244d43"/>
+      <stop offset="1" stop-color="#79a58c"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="360" fill="url(#sky)"/>
+  <circle cx="956" cy="85" r="58" fill="#fff9df" opacity=".78" filter="url(#glow)"/>
+  <circle cx="956" cy="85" r="38" fill="#fff8d8" opacity=".9"/>
+  <path d="M0 278C150 235 247 250 390 287c135 35 275 12 395-38 140-58 272-54 415-7v118H0z" fill="#6f9c83" opacity=".72"/>
+  <path d="M0 311c180-42 305-18 430 10 130 29 262 15 375-22 130-43 255-31 395 8v53H0z" fill="url(#hill)"/>
+  <g fill="none" stroke="#f4d9a8" stroke-width="7" stroke-linecap="round" opacity=".82">
+    <path d="M820 288V112"/>
+    <path d="M820 112c-36-21-72-26-108-16"/>
+    <path d="M820 112c38-24 77-29 117-16"/>
+    <path d="M820 112c-13-36-35-63-66-81"/>
+  </g>
+  <g fill="#fff" opacity=".16">
+    <circle cx="710" cy="96" r="5"/><circle cx="737" cy="73" r="3"/>
+    <circle cx="888" cy="91" r="4"/><circle cx="921" cy="72" r="3"/>
+  </g>
+  <g fill="#e8efe2" opacity=".42">
+    <ellipse cx="760" cy="205" rx="82" ry="24"/>
+    <ellipse cx="917" cy="190" rx="92" ry="29"/>
+  </g>
+</svg>

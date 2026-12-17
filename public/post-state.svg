@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Trạng thái cập nhật giao diện ứng dụng">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f4d9c0"/>
+      <stop offset=".55" stop-color="#c9dcd4"/>
+      <stop offset="1" stop-color="#aac8bf"/>
+    </linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#254b4b"/>
+      <stop offset="1" stop-color="#152e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1030" cy="118" r="138" fill="#fff" opacity=".28"/>
+  <path d="M0 500c193-61 331-37 511 11 222 60 412 39 689-33v197H0z" fill="#63978a"/>
+  <ellipse cx="595" cy="576" rx="287" ry="31" fill="#244844" opacity=".18"/>
+  <rect x="375" y="74" width="450" height="530" rx="54" fill="url(#phone)" stroke="#f5f2e9" stroke-width="9"/>
+  <rect x="399" y="112" width="402" height="451" rx="31" fill="#f9fbf8"/>
+  <rect x="525" y="88" width="150" height="13" rx="7" fill="#9ab0aa"/>
+  <text x="438" y="160" fill="#6c8c82" font-family="Arial,sans-serif" font-size="17" font-weight="700">MY DASHBOARD</text>
+  <text x="438" y="202" fill="#203f3c" font-family="Arial,sans-serif" font-size="28" font-weight="800">Hello, CHIẾC XE BAY!</text>
+  <rect x="435" y="229" width="330" height="180" rx="20" fill="#eaf4ef"/>
+  <path d="M467 364l65-58 51 35 71-86 78 109" fill="none" stroke="#5aa18d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="658" cy="255" r="10" fill="#e6a16c"/>
+  <rect x="435" y="429" width="151" height="92" rx="16" fill="#fff0df"/>
+  <rect x="601" y="429" width="164" height="92" rx="16" fill="#e9e4f8"/>
+  <text x="455" y="462" fill="#9e684e" font-family="Arial,sans-serif" font-size="14" font-weight="700">BÀI VIẾT</text>
+  <text x="455" y="500" fill="#304b45" font-family="Arial,sans-serif" font-size="29" font-weight="800">12</text>
+  <text x="621" y="462" fill="#8372a8" font-family="Arial,sans-serif" font-size="14" font-weight="700">KẾT NỐI</text>
+  <text x="621" y="500" fill="#304b45" font-family="Arial,sans-serif" font-size="29" font-weight="800">08</text>
+  <circle cx="228" cy="269" r="85" fill="#f4bc82"/>
+  <path d="M166 263c7-62 43-92 83-84 43 9 60 39 45 93-19-9-33-25-40-45-24 23-51 35-88 36z" fill="#553b43"/>
+  <path d="M120 487c9-92 57-139 125-139s116 47 125 139z" fill="#3c7772"/>
+  <circle cx="989" cy="397" r="66" fill="#d7f284"/>
+  <path d="M955 398l23 24 48-53" fill="none" stroke="#315e51" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#fff9e6" opacity=".8">
+    <circle cx="198" cy="125" r="7"/><circle cx="944" cy="201" r="9"/><circle cx="1070" cy="493" r="6"/>
+  </g>
+</svg>
