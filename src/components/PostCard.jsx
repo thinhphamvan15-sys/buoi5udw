@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { publicAssetUrl } from "../utils/publicAssets";
 
 function PostCard({ post, onReaction, onComment, onShare }) {
   const [showComments, setShowComments] = useState(false);
@@ -63,7 +64,7 @@ function PostCard({ post, onReaction, onComment, onShare }) {
           {post.author === "CHIẾC XE BAY" ? (
             <img
               className="avatar post-avatar-image"
-              src="/profile-avatar.svg"
+              src={publicAssetUrl("/profile-avatar.svg")}
               alt=""
             />
           ) : (
@@ -85,7 +86,7 @@ function PostCard({ post, onReaction, onComment, onShare }) {
       {post.image && (
         <img
           className="post-image"
-          src={post.image}
+          src={publicAssetUrl(post.image)}
           alt={post.imageAlt || `Ảnh trong bài viết của ${post.author}`}
           loading="lazy"
         />
@@ -159,7 +160,7 @@ function PostCard({ post, onReaction, onComment, onShare }) {
               {comments.map((comment) => (
                 <div className="comment-item" key={comment.id}>
                   {comment.author === "CHIẾC XE BAY" ? (
-                    <img src="/profile-avatar.svg" alt="" />
+                    <img src={publicAssetUrl("/profile-avatar.svg")} alt="" />
                   ) : (
                     <span aria-hidden="true">
                       {comment.author
@@ -181,7 +182,7 @@ function PostCard({ post, onReaction, onComment, onShare }) {
             <p className="comments-empty">Chưa có bình luận nào.</p>
           )}
           <form className="comment-form" onSubmit={handleCommentSubmit}>
-            <img src="/profile-avatar.svg" alt="" />
+            <img src={publicAssetUrl("/profile-avatar.svg")} alt="" />
             <input
               value={commentDraft}
               onChange={(event) => setCommentDraft(event.target.value)}

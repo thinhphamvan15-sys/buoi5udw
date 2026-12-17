@@ -1,5 +1,6 @@
 import { useState } from "react";
 import NewsFeed from "./NewsFeed";
+import { publicAssetUrl } from "../utils/publicAssets";
 
 const CURRENT_USER = "CHIẾC XE BAY";
 
@@ -56,7 +57,7 @@ function HomePage({
           type="button"
           onClick={() => onNavigate("profile")}
         >
-          <img src="/profile-avatar.svg" alt="" />
+          <img src={publicAssetUrl("/profile-avatar.svg")} alt="" />
           <strong>CHIẾC XE BAY</strong>
         </button>
         <button
@@ -179,7 +180,7 @@ function HomePage({
 
         <form className="composer home-composer" onSubmit={onSubmit}>
           <div className="composer-author">
-            <img className="composer-avatar" src="/profile-avatar.svg" alt="" />
+            <img className="composer-avatar" src={publicAssetUrl("/profile-avatar.svg")} alt="" />
             <div className="composer-author-info">
               <strong>CHIẾC XE BAY</strong>
               <span>Đăng lên bảng tin lớp 🌐</span>

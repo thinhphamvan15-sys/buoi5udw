@@ -4,6 +4,7 @@ import HomePage from "./components/HomePage";
 import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import { initialPosts } from "./data/posts";
+import { publicAssetUrl } from "./utils/publicAssets";
 
 const STORAGE_KEY = "letters-social-posts";
 
@@ -215,7 +216,7 @@ function App() {
       <main className="page">
         <section className="profile-card">
           <div className="profile-cover">
-            <img className="profile-cover-image" src="/profile-cover.svg" alt="Bình minh bên cây xanh và thư viện" />
+            <img className="profile-cover-image" src={publicAssetUrl("/profile-cover.svg")} alt="Bình minh bên cây xanh và thư viện" />
             <div className="cover-decoration cover-decoration-one" />
             <div className="cover-decoration cover-decoration-two" />
             <div className="cover-copy">
@@ -228,7 +229,7 @@ function App() {
             </div>
           </div>
           <div className="profile-main">
-            <img className="profile-avatar" src="/profile-avatar.svg" alt="Avatar của CHIẾC XE BAY" />
+            <img className="profile-avatar" src={publicAssetUrl("/profile-avatar.svg")} alt="Avatar của CHIẾC XE BAY" />
             <div className="profile-details">
               <div>
                 <h2>CHIẾC XE BAY</h2>
@@ -274,7 +275,7 @@ function App() {
           <section className="profile-timeline" aria-label="Bài viết cá nhân">
             <form className="composer" onSubmit={handleSubmit}>
               <div className="composer-author">
-                <img className="composer-avatar" src="/profile-avatar.svg" alt="" />
+                <img className="composer-avatar" src={publicAssetUrl("/profile-avatar.svg")} alt="" />
                 <div className="composer-author-info">
                   <strong>CHIẾC XE BAY</strong>
                   <span>

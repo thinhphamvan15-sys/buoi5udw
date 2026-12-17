@@ -1,3 +1,5 @@
+import { publicAssetUrl } from "../utils/publicAssets";
+
 function Header({ currentPage, onNavigate }) {
   return (
     <header className="header">
@@ -33,7 +35,7 @@ function Header({ currentPage, onNavigate }) {
             aria-current={currentPage === "profile" ? "page" : undefined}
             onClick={() => onNavigate("profile")}
           >
-            <img src="/profile-avatar.svg" alt="" />
+            <img src={publicAssetUrl("/profile-avatar.svg")} alt="" />
             Trang cá nhân
           </button>
         </nav>
