@@ -888,6 +888,7 @@ function App() {
   const toastTimerRef = useRef(null);
   const replyTimerRef = useRef(null);
   const chatEndRef = useRef(null);
+  const chatScrollRef = useRef(null);
   const fileInputPostRef = useRef(null);
   const fileInputStoryRef = useRef(null);
   const fileInputChatRef = useRef(null);
@@ -1129,7 +1130,8 @@ function App() {
   // Scroll chat to bottom
   useEffect(() => {
     if (currentPage === "messages") {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      const pane = chatScrollRef.current;
+      if (pane) pane.scrollTop = pane.scrollHeight;
     }
   }, [currentPage, activeChatId, social.conversations]);
 
@@ -3662,10 +3664,10 @@ function App() {
 
         {/* MESSAGES PAGE */}
         {currentPage === "messages" && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100vh-140px)] min-h-[520px]">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[calc(100vh-140px)] min-h-[520px] max-h-[calc(100vh-140px)]">
             {/* Conversation List */}
             <div
-              className={`md:col-span-4 border-r border-slate-200 dark:border-slate-800 flex flex-col ${
+              className={`md:col-span-4 border-r border-slate-200 dark:border-slate-800 flex flex-col min-h-0 ${
                 mobileChatOpen ? "hidden md:flex" : "flex"
               }`}
             >
@@ -3732,7 +3734,7 @@ function App() {
 
             {/* Active Chat Window */}
             <div
-              className={`md:col-span-8 flex flex-col min-h-0 ${
+              className={`md:col-span-8 flex flex-col min-h-0 overflow-hidden ${
                 mobileChatOpen ? "flex" : "hidden md:flex"
               }`}
             >
@@ -3762,7 +3764,11 @@ function App() {
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50 dark:bg-slate-950/40">
+                  <div
+                    ref={chatScrollRef}
+                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-slate-50/50 dark:bg-slate-950/40"
+                    style={{ WebkitOverflowScrolling: "touch" }}
+                  >
                     {activeMessages.length === 0 ? (
                       <div className="h-full flex flex-col items-center justify-center text-slate-400 text-sm text-center">
                         <MessageCircle className="w-10 h-10 mb-2 opacity-40" />
@@ -3810,7 +3816,7 @@ function App() {
                   </div>
 
                   {/* Chat input */}
-                  <div className="p-3 border-t border-slate-100 dark:border-slate-800 space-y-2 bg-white dark:bg-slate-900">
+                  <div className="shrink-0 p-3 border-t border-slate-100 dark:border-slate-800 space-y-2 bg-white dark:bg-slate-900">
                     {chatImage && (
                       <div className="relative inline-block">
                         <img
