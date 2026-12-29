@@ -31,6 +31,21 @@ GitHub Pages chỉ phục vụ tệp tĩnh nên không chạy được API đăn
 thực khi triển khai, hãy host bản build và Node server cùng origin trên dịch vụ
 hỗ trợ Node.js, bật HTTPS và dùng ổ đĩa bền vững cho SQLite.
 
+## Deploy đầy đủ trên Render
+
+Repo có `render.yaml` để triển khai frontend và API cùng origin. SQLite được lưu
+trên persistent disk, vì vậy dịch vụ Render cần plan hỗ trợ disk và có thể phát
+sinh phí. Không dùng disk tạm cho tài khoản thật.
+
+1. Mở [Render](https://render.com/) và đăng nhập bằng GitHub.
+2. Chọn **New → Blueprint**, kết nối repo `thinhphamvan15-sys/buoi5udw`.
+3. Kiểm tra plan và disk trong cấu hình, rồi chọn **Apply** để tạo web service.
+4. Sau khi deploy thành công, mở URL `onrender.com` của service và đăng ký tài
+   khoản tại đó.
+
+GitHub Pages vẫn chỉ là bản frontend tĩnh; API đăng nhập không hoạt động ở đó.
+Hãy dùng URL Render để sử dụng đầy đủ ứng dụng.
+
 ## Đưa lên GitHub Pages
 
 Workflow tại `.github/workflows/deploy.yml` tự kiểm tra và triển khai trang web
