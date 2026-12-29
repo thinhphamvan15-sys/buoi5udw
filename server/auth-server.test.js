@@ -114,6 +114,68 @@ test("rejects weak passwords and malformed email addresses", async (t) => {
   assert.equal(invalidBody.status, 400);
 });
 
+test("allows two accounts to become friends and exchange messages", async (t) => {
+  const { server, baseUrl } = await startTestServer();
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  const register = (name, email) =>
+    postJson(baseUrl, "/api/auth/register", {
+      name,
+      email,
+      password: "correct horse battery",
+    });
+
+  const firstResponse = await register("First User", "first@example.com");
+  const secondResponse = await register("Second User", "second@example.com");
+  const first = await firstResponse.json();
+  const second = await secondResponse.json();
+  const firstCookie = firstResponse.headers.get("set-cookie").split(";")[0];
+  const secondCookie = secondResponse.headers.get("set-cookie").split(";")[0];
+
+  const requestResponse = await postJson(
+    baseUrl,
+    "/api/social/friendships",
+    { targetId: second.user.id, action: "request" },
+    firstCookie,
+  );
+  assert.equal(requestResponse.status, 200);
+
+  const secondStateResponse = await fetch(`${baseUrl}/api/social/state`, {
+    headers: { Cookie: secondCookie },
+  });
+  const secondState = await secondStateResponse.json();
+  assert.equal(
+    secondState.people.find((person) => person.id === first.user.id)?.status,
+    "pending_in",
+  );
+
+  const acceptResponse = await postJson(
+    baseUrl,
+    "/api/social/friendships",
+    { targetId: first.user.id, action: "request" },
+    secondCookie,
+  );
+  assert.equal(acceptResponse.status, 200);
+
+  const messageResponse = await postJson(
+    baseUrl,
+    "/api/social/messages",
+    { targetId: second.user.id, text: "Xin chào!" },
+    firstCookie,
+  );
+  assert.equal(messageResponse.status, 201);
+
+  const refreshedResponse = await fetch(`${baseUrl}/api/social/state`, {
+    headers: { Cookie: secondCookie },
+  });
+  const refreshed = await refreshedResponse.json();
+  assert.equal(
+    refreshed.people.find((person) => person.id === first.user.id)?.status,
+    "friend",
+  );
+  assert.equal(refreshed.conversations[first.user.id][0].text, "Xin chào!");
+});
+
 after(async () => {
   await Promise.all(
     temporaryDirectories.map((directory) =>

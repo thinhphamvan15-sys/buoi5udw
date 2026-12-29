@@ -121,6 +121,23 @@ function createAuthServer({
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       expires_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS friendships (
+      requester_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      addressee_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      status TEXT NOT NULL CHECK(status IN ('pending', 'accepted')),
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (requester_id, addressee_id),
+      CHECK (requester_id != addressee_id)
+    );
+    CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      receiver_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      text TEXT NOT NULL,
+      image TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS messages_participants ON messages(sender_id, receiver_id, created_at);
     CREATE INDEX IF NOT EXISTS sessions_expires_at ON sessions(expires_at);
   `);
 
@@ -260,7 +277,206 @@ async function handleApiRequest(request, response, url, db, requestsByIp) {
     return;
   }
 
+  if (request.method === "GET" && url.pathname === "/api/social/state") {
+    const user = requireAuthenticatedUser(request, db);
+    const users = db.prepare(`
+      SELECT id, name, email
+      FROM users
+      WHERE id != ?
+      ORDER BY name COLLATE NOCASE
+    `).all(user.id);
+    const friendships = db.prepare(`
+      SELECT requester_id, addressee_id, status
+      FROM friendships
+      WHERE requester_id = ? OR addressee_id = ?
+    `).all(user.id, user.id);
+
+    const friendshipByUser = new Map();
+    for (const friendship of friendships) {
+      const otherId =
+        friendship.requester_id === user.id
+          ? friendship.addressee_id
+          : friendship.requester_id;
+      if (friendship.status === "accepted") {
+        friendshipByUser.set(otherId, "friend");
+      } else if (friendship.requester_id === user.id) {
+        friendshipByUser.set(otherId, "pending_out");
+      } else {
+        friendshipByUser.set(otherId, "pending_in");
+      }
+    }
+
+    const messages = db.prepare(`
+      SELECT id, sender_id, receiver_id, text, image, created_at
+      FROM messages
+      WHERE sender_id = ? OR receiver_id = ?
+      ORDER BY created_at ASC
+    `).all(user.id, user.id);
+    const conversations = {};
+    for (const message of messages) {
+      const otherId =
+        message.sender_id === user.id ? message.receiver_id : message.sender_id;
+      if (!conversations[otherId]) conversations[otherId] = [];
+      conversations[otherId].push({
+        id: message.id,
+        fromMe: message.sender_id === user.id,
+        text: message.text,
+        image: message.image,
+        time: new Date(message.created_at).toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
+    }
+
+    sendJson(response, 200, {
+      people: users.map((person) => ({
+        id: person.id,
+        name: person.name,
+        email: person.email,
+        role: "Tài khoản Letters Social",
+        mutual: 0,
+        online: false,
+        color: "from-blue-500 to-indigo-600",
+        coverGradient: "from-blue-600 via-indigo-600 to-violet-700",
+        initials: getInitials(person.name),
+        status: friendshipByUser.get(person.id) || "none",
+        bio: "Thành viên Letters Social.",
+        location: "",
+        district: "",
+        city: "",
+        hometown: "",
+        joinedDate: "",
+        lat: 10.7769,
+        lng: 106.7009,
+        interests: [],
+      })),
+      conversations,
+    });
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/social/friendships") {
+    const user = requireAuthenticatedUser(request, db);
+    const body = await readJsonBody(request);
+    const targetId = typeof body.targetId === "string" ? body.targetId : "";
+    const action = typeof body.action === "string" ? body.action : "";
+    if (!targetId || targetId === user.id) {
+      throw new HttpError(400, "Người dùng không hợp lệ.");
+    }
+    if (!db.prepare("SELECT 1 FROM users WHERE id = ?").get(targetId)) {
+      throw new HttpError(404, "Không tìm thấy người dùng.");
+    }
+
+    const incoming = db.prepare(`
+      SELECT requester_id, addressee_id, status
+      FROM friendships
+      WHERE requester_id = ? AND addressee_id = ?
+    `).get(targetId, user.id);
+    const outgoing = db.prepare(`
+      SELECT requester_id, addressee_id, status
+      FROM friendships
+      WHERE requester_id = ? AND addressee_id = ?
+    `).get(user.id, targetId);
+
+    if (action === "request") {
+      if (incoming?.status === "accepted" || outgoing?.status === "accepted") {
+        throw new HttpError(409, "Hai người đã là bạn bè.");
+      }
+      if (incoming) {
+        db.prepare(`
+          UPDATE friendships SET status = 'accepted'
+          WHERE requester_id = ? AND addressee_id = ?
+        `).run(targetId, user.id);
+      } else {
+        db.prepare(`
+          INSERT INTO friendships (requester_id, addressee_id, status, created_at)
+          VALUES (?, ?, 'pending', ?)
+          ON CONFLICT(requester_id, addressee_id) DO UPDATE SET status = 'pending'
+        `).run(user.id, targetId, Date.now());
+      }
+    } else if (action === "cancel" || action === "remove" || action === "reject") {
+      db.prepare(`
+        DELETE FROM friendships
+        WHERE (requester_id = ? AND addressee_id = ?)
+           OR (requester_id = ? AND addressee_id = ?)
+      `).run(user.id, targetId, targetId, user.id);
+    } else {
+      throw new HttpError(400, "Hành động kết bạn không hợp lệ.");
+    }
+
+    sendJson(response, 200, { ok: true });
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/social/messages") {
+    const user = requireAuthenticatedUser(request, db);
+    const body = await readJsonBody(request);
+    const targetId = typeof body.targetId === "string" ? body.targetId : "";
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    const image = typeof body.image === "string" ? body.image : "";
+    if (!targetId || targetId === user.id) {
+      throw new HttpError(400, "Người nhận không hợp lệ.");
+    }
+    if (!text && !image) {
+      throw new HttpError(400, "Tin nhắn không được để trống.");
+    }
+    if (text.length > 2000 || image.length > 12000) {
+      throw new HttpError(413, "Tin nhắn quá dài.");
+    }
+    const friendship = db.prepare(`
+      SELECT 1 FROM friendships
+      WHERE status = 'accepted'
+        AND ((requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?))
+    `).get(user.id, targetId, targetId, user.id);
+    if (!friendship) {
+      throw new HttpError(403, "Chỉ bạn bè mới có thể nhắn tin cho nhau.");
+    }
+
+    const message = {
+      id: randomUUID(),
+      senderId: user.id,
+      receiverId: targetId,
+      text,
+      image,
+      createdAt: Date.now(),
+    };
+    db.prepare(`
+      INSERT INTO messages (id, sender_id, receiver_id, text, image, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(
+      message.id,
+      message.senderId,
+      message.receiverId,
+      message.text,
+      message.image,
+      message.createdAt,
+    );
+    sendJson(response, 201, { message });
+    return;
+  }
+
   sendJson(response, 404, { error: "Không tìm thấy API." });
+}
+
+function requireAuthenticatedUser(request, db) {
+  const token = readCookie(request, sessionCookie);
+  if (!token) throw new HttpError(401, "Bạn chưa đăng nhập.");
+  const user = db.prepare(`
+    SELECT users.id, users.name, users.email
+    FROM sessions
+    JOIN users ON users.id = sessions.user_id
+    WHERE sessions.token_hash = ? AND sessions.expires_at > ?
+  `).get(hashToken(token), Date.now());
+  if (!user) throw new HttpError(401, "Phiên đăng nhập đã hết hạn.");
+  return user;
+}
+
+function getInitials(name = "") {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 function enforceRateLimit(request, requestsByIp) {

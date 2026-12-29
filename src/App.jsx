@@ -67,6 +67,11 @@ import {
   logoutAccount,
   registerAccount,
 } from "./services/auth";
+import {
+  getSocialState,
+  sendSocialMessage,
+  updateFriendship,
+} from "./services/social";
 
 const POSTS_STORAGE_KEY = "letters-social-posts";
 const SOCIAL_STORAGE_KEY = "letters-social-extra-v2";
@@ -1021,6 +1026,43 @@ function App() {
     };
   }, [setAuthenticatedUser]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+
+    async function syncSocialState() {
+      try {
+        const state = await getSocialState();
+        if (!active) return;
+        const serverPeople = Array.isArray(state.people) ? state.people : [];
+        const serverConversations =
+          state.conversations && typeof state.conversations === "object"
+            ? state.conversations
+            : {};
+        setSocial((prev) => ({
+          ...prev,
+          people: [
+            ...prev.people.filter((person) => person.id.startsWith("u_")),
+            ...serverPeople,
+          ],
+          conversations: {
+            ...prev.conversations,
+            ...serverConversations,
+          },
+        }));
+      } catch (error) {
+        console.error("Không thể đồng bộ dữ liệu xã hội:", error);
+      }
+    }
+
+    syncSocialState();
+    const timer = window.setInterval(syncSocialState, 3000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [user]);
+
   // Dark mode sync on <html>
   useEffect(() => {
     document.documentElement.classList.toggle("dark", Boolean(social.darkMode));
@@ -1511,7 +1553,36 @@ function App() {
   }
 
   // Friends Actions
-  function updateFriendStatus(personId, nextStatus, toastMsg, notifText) {
+  async function updateFriendStatus(personId, nextStatus, toastMsg, notifText) {
+    const person = social.people.find((p) => p.id === personId);
+    const isServerPerson = person && !person.id.startsWith("u_");
+    if (isServerPerson) {
+      try {
+        let action = "request";
+        if (nextStatus === "none") {
+          if (person.status === "pending_out") action = "cancel";
+          else if (person.status === "pending_in") action = "reject";
+          else if (person.status === "friend") action = "remove";
+        }
+        await updateFriendship(personId, action);
+        const state = await getSocialState();
+        const serverPeople = Array.isArray(state.people) ? state.people : [];
+        setSocial((prev) => ({
+          ...prev,
+          people: [
+            ...prev.people.filter((p) => p.id.startsWith("u_")),
+            ...serverPeople,
+          ],
+          conversations: {
+            ...prev.conversations,
+            ...(state.conversations || {}),
+          },
+        }));
+      } catch (error) {
+        showToast(error.message || "Không thể cập nhật bạn bè.", "error");
+        return;
+      }
+    }
     persistSocial((prev) => ({
       ...prev,
       people: prev.people.map((p) =>
@@ -1584,13 +1655,34 @@ function App() {
   }
 
   // Messages Actions
-  function handleSendMessage(e) {
+  async function handleSendMessage(e) {
     if (e) e.preventDefault();
     const text = chatDraft.trim();
     const img = chatImage.trim();
     if (!text && !img) return;
     const targetPerson = social.people.find((p) => p.id === activeChatId);
     const targetId = activeChatId;
+
+    if (targetPerson && !targetPerson.id.startsWith("u_")) {
+      try {
+        await sendSocialMessage(targetId, text, img);
+        const state = await getSocialState();
+        setSocial((prev) => ({
+          ...prev,
+          conversations: {
+            ...prev.conversations,
+            ...(state.conversations || {}),
+          },
+        }));
+        setChatDraft("");
+        setChatImage("");
+        setShowChatEmoji(false);
+        return;
+      } catch (error) {
+        showToast(error.message || "Không thể gửi tin nhắn.", "error");
+        return;
+      }
+    }
 
     persistSocial((prev) => ({
       ...prev,
@@ -3279,7 +3371,7 @@ function App() {
                   type="text"
                   value={friendSearch}
                   onChange={(e) => setFriendSearch(e.target.value)}
-                  placeholder="Tìm kiếm bạn bè..."
+                  placeholder="Tìm theo tên hoặc email..."
                   className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"
                 />
               </div>
@@ -3314,18 +3406,30 @@ function App() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {social.people
+              {(() => {
+                const visiblePeople = social.people
                 .filter((p) => {
-                  const match = p.name
-                    .toLowerCase()
-                    .includes(friendSearch.trim().toLowerCase());
+                  const query = friendSearch.trim().toLowerCase();
+                  const match =
+                    p.name.toLowerCase().includes(query) ||
+                    (p.email || "").toLowerCase().includes(query);
                   if (!match) return false;
+                  if (query) return true;
                   if (friendsTab === "requests") return p.status === "pending_in";
                   if (friendsTab === "suggestions")
                     return p.status === "none" || p.status === "pending_out";
                   return p.status === "friend";
-                })
-                .map((p) => (
+                });
+                if (visiblePeople.length === 0) {
+                  return (
+                    <div className="sm:col-span-2 lg:col-span-3 py-12 text-center text-sm text-slate-500">
+                      {friendSearch.trim()
+                        ? `Không tìm thấy tài khoản "${friendSearch.trim()}". Hãy kiểm tra tên hiển thị hoặc email đã đăng ký.`
+                        : "Không có tài khoản phù hợp trong mục này."}
+                    </div>
+                  );
+                }
+                return visiblePeople.map((p) => (
                   <div
                     key={p.id}
                     className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-3"
@@ -3344,6 +3448,11 @@ function App() {
                           <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                             {p.role}
                           </p>
+                          {!p.id.startsWith("u_") && p.email && (
+                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                              {p.email}
+                            </p>
+                          )}
                           <p className="text-xs text-rose-500 font-medium flex items-center gap-1 mt-0.5 truncate">
                             <MapPin className="w-3 h-3 shrink-0" />
                             <span className="truncate">{p.location || "TP. Hồ Chí Minh"}</span>
@@ -3460,7 +3569,8 @@ function App() {
                       )}
                     </div>
                   </div>
-                ))}
+                ));
+              })()}
             </div>
           </div>
         )}
