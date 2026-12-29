@@ -1,6 +1,6 @@
 import { publicAssetUrl } from "../utils/publicAssets";
 
-function Header({ currentPage, onNavigate }) {
+function Header({ currentPage, onNavigate, user, onLogout, loggingOut }) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -39,6 +39,12 @@ function Header({ currentPage, onNavigate }) {
             Trang cá nhân
           </button>
         </nav>
+        <div className="header-account">
+          <span className="header-account-name">{user.name}</span>
+          <button type="button" onClick={onLogout} disabled={loggingOut}>
+            {loggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+          </button>
+        </div>
       </div>
     </header>
   );

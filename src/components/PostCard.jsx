@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { publicAssetUrl } from "../utils/publicAssets";
 
-function PostCard({ post, onReaction, onComment, onShare }) {
+function PostCard({ post, currentUserName, onReaction, onComment, onShare }) {
+  const [expanded, setExpanded] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
   const [commentDraft, setCommentDraft] = useState("");
   const [shareMessage, setShareMessage] = useState("");
   const comments = Array.isArray(post.comments) ? post.comments : [];
+  const isLongPost = post.content.length > 120;
+  const visibleContent =
+    expanded || !isLongPost
+      ? post.content
+      : `${post.content.slice(0, 120)}...`;
   const reactions = [
     { id: "like", icon: "👍", label: "Thích" },
     { id: "love", icon: "❤️", label: "Yêu thích" },
@@ -18,6 +24,10 @@ function PostCard({ post, onReaction, onComment, onShare }) {
   const activeReaction = reactions.find(
     (reaction) => reaction.id === post.reaction,
   );
+  const reactionLabel =
+    post.reaction === "like"
+      ? "Đã thích"
+      : activeReaction?.label || "Thích";
 
   function handleCommentSubmit(event) {
     event.preventDefault();
@@ -61,7 +71,7 @@ function PostCard({ post, onReaction, onComment, onShare }) {
     <article className="post-card">
       <div className="post-meta">
         <div className="post-author">
-          {post.author === "CHIẾC XE BAY" ? (
+          {post.author === currentUserName ? (
             <img
               className="avatar post-avatar-image"
               src={publicAssetUrl("/profile-avatar.svg")}
@@ -82,7 +92,16 @@ function PostCard({ post, onReaction, onComment, onShare }) {
           </div>
         </div>
       </div>
-      <p className="post-content">{post.content}</p>
+      <p className="post-content">{visibleContent}</p>
+      {isLongPost && (
+        <button
+          className="post-content-toggle"
+          type="button"
+          onClick={() => setExpanded((visible) => !visible)}
+        >
+          {expanded ? "Thu gọn" : "Xem thêm"}
+        </button>
+      )}
       {post.image && (
         <img
           className="post-image"
@@ -108,15 +127,16 @@ function PostCard({ post, onReaction, onComment, onShare }) {
             <button
               className={post.reaction ? "is-liked" : ""}
               type="button"
-              aria-label={activeReaction ? activeReaction.label : "Thích"}
+              aria-label={reactionLabel}
               aria-pressed={Boolean(post.reaction)}
               aria-expanded={showReactions}
-              title={activeReaction ? activeReaction.label : "Thích"}
+              title={reactionLabel}
               onClick={() => setShowReactions((visible) => !visible)}
             >
               <span aria-hidden="true">
                 {activeReaction ? activeReaction.icon : "👍"}
               </span>
+              <span className="reaction-label">{reactionLabel}</span>
             </button>
             {showReactions && (
               <div className="reaction-picker" aria-label="Chọn biểu cảm">
@@ -159,7 +179,7 @@ function PostCard({ post, onReaction, onComment, onShare }) {
             <div className="comments-list">
               {comments.map((comment) => (
                 <div className="comment-item" key={comment.id}>
-                  {comment.author === "CHIẾC XE BAY" ? (
+                  {comment.author === currentUserName ? (
                     <img src={publicAssetUrl("/profile-avatar.svg")} alt="" />
                   ) : (
                     <span aria-hidden="true">

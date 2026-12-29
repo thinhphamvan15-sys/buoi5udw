@@ -2,11 +2,13 @@ import PostCard from "./PostCard";
 
 function NewsFeed({
   posts,
+  currentUserName,
   onReaction,
   onComment,
   onShare,
   search,
   onSearch,
+  totalPostCount = posts.length,
   sectionLabel = "TRÊN TRANG CÁ NHÂN",
   title = "Bài viết",
   hasAnyPosts = posts.length > 0,
@@ -23,7 +25,9 @@ function NewsFeed({
           <p className="section-label">{sectionLabel}</p>
           <h2>{title}</h2>
         </div>
-        <span className="post-count">{visiblePosts.length} bài viết</span>
+        <span className="post-count">
+          Đang hiển thị {visiblePosts.length}/{totalPostCount} bài viết
+        </span>
       </div>
 
       <div className="search-box">
@@ -57,13 +61,14 @@ function NewsFeed({
           <PostCard
             key={post.id}
             post={post}
+            currentUserName={currentUserName}
             onReaction={onReaction}
             onComment={onComment}
             onShare={onShare}
           />
         ))
       ) : (
-        <div className="empty-state">
+        <div className="empty-state empty-feed">
           <span aria-hidden="true">
             {!hasAnyPosts ? "💌" : posts.length === 0 ? "🗂️" : "🔎"}
           </span>

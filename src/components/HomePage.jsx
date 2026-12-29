@@ -1,11 +1,12 @@
 import { useState } from "react";
+import FeedFilters from "./FeedFilters";
 import NewsFeed from "./NewsFeed";
 import { publicAssetUrl } from "../utils/publicAssets";
-
-const CURRENT_USER = "CHIẾC XE BAY";
+import { POST_TOPICS } from "../data/posts";
 
 function HomePage({
   posts,
+  userName,
   draft,
   onDraftChange,
   onSubmit,
@@ -16,8 +17,15 @@ function HomePage({
   onSearch,
   storageError,
   onNavigate,
+  selectedTopic,
+  onSelectedTopicChange,
+  likedOnly,
+  onLikedOnlyChange,
+  onClearFilters,
 }) {
   const [feedFilter, setFeedFilter] = useState("all");
+  const [showForm, setShowForm] = useState(true);
+  const [postTopic, setPostTopic] = useState(POST_TOPICS[2]);
   const totalReactions = posts.reduce(
     (total, post) => total + (Number(post.likes) || 0),
     0,
@@ -29,9 +37,9 @@ function HomePage({
 
   let filteredPosts = [...posts];
   if (feedFilter === "mine") {
-    filteredPosts = posts.filter((post) => post.author === CURRENT_USER);
+    filteredPosts = posts.filter((post) => post.author === userName);
   } else if (feedFilter === "friends") {
-    filteredPosts = posts.filter((post) => post.author !== CURRENT_USER);
+    filteredPosts = posts.filter((post) => post.author !== userName);
   } else if (feedFilter === "popular") {
     filteredPosts.sort((first, second) => {
       const score = (post) =>
@@ -40,15 +48,11 @@ function HomePage({
       return score(second) - score(first);
     });
   }
-
-  function focusComposer() {
-    document.getElementById("home-post-draft")?.focus();
-    document.getElementById("home-post-draft")?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-  }
-
+  filteredPosts = filteredPosts.filter(
+    (post) =>
+      (selectedTopic === "Tất cả" || post.topic === selectedTopic) &&
+      (!likedOnly || post.liked),
+  );
   return (
     <main className="home-page">
       <aside className="home-sidebar home-sidebar-left">
@@ -58,7 +62,7 @@ function HomePage({
           onClick={() => onNavigate("profile")}
         >
           <img src={publicAssetUrl("/profile-avatar.svg")} alt="" />
-          <strong>CHIẾC XE BAY</strong>
+          <strong>{userName}</strong>
         </button>
         <button
           className="home-menu-item is-active"
@@ -109,14 +113,14 @@ function HomePage({
             <h1>
               Chào ngày mới,
               <br />
-              <span>CHIẾC XE BAY.</span>
+              <span>{userName}.</span>
             </h1>
             <p>
               Chia sẻ ý tưởng, bắt nhịp cùng lớp và lưu lại những khoảnh khắc
               đáng nhớ.
             </p>
             <div className="home-hero-actions">
-              <button type="button" onClick={focusComposer}>
+              <button type="button" onClick={() => setShowForm(true)}>
                 <span aria-hidden="true">＋</span> Chia sẻ ngay
               </button>
               <button
@@ -156,6 +160,14 @@ function HomePage({
           <span className="home-live-indicator">
             <i /> ĐANG HOẠT ĐỘNG
           </span>
+          <button
+            className="form-toggle"
+            type="button"
+            aria-expanded={showForm}
+            onClick={() => setShowForm((visible) => !visible)}
+          >
+            {showForm ? "Ẩn biểu mẫu" : "Tạo bài viết"}
+          </button>
         </div>
 
         <nav className="home-feed-filters" aria-label="Lọc bài viết">
@@ -178,36 +190,64 @@ function HomePage({
           ))}
         </nav>
 
-        <form className="composer home-composer" onSubmit={onSubmit}>
-          <div className="composer-author">
-            <img className="composer-avatar" src={publicAssetUrl("/profile-avatar.svg")} alt="" />
-            <div className="composer-author-info">
-              <strong>CHIẾC XE BAY</strong>
-              <span>Đăng lên bảng tin lớp 🌐</span>
+        <FeedFilters
+          selectedTopic={selectedTopic}
+          onSelectedTopicChange={onSelectedTopicChange}
+          likedOnly={likedOnly}
+          onLikedOnlyChange={onLikedOnlyChange}
+          onClearFilters={onClearFilters}
+        />
+
+        {showForm && (
+          <form
+            className="composer home-composer"
+            id="home-composer"
+            onSubmit={(event) => onSubmit(event, postTopic)}
+          >
+            <div className="composer-author">
+              <img className="composer-avatar" src={publicAssetUrl("/profile-avatar.svg")} alt="" />
+              <div className="composer-author-info">
+                <strong>{userName}</strong>
+                <span>Đăng lên bảng tin lớp 🌐</span>
+              </div>
             </div>
-          </div>
-          <label className="visually-hidden" htmlFor="home-post-draft">
-            Chia sẻ với lớp
-          </label>
-          <textarea
-            id="home-post-draft"
-            value={draft}
-            onChange={(event) => onDraftChange(event.target.value)}
-            placeholder="CHIẾC XE BAY đang nghĩ gì?"
-            maxLength={280}
-            rows={3}
-          />
-          <div className="composer-submit-row">
-            <span className="character-count">{draft.length}/280</span>
-            <button
-              className="publish-button"
-              type="submit"
-              disabled={!draft.trim()}
-            >
-              Đăng
-            </button>
-          </div>
-        </form>
+            <label className="visually-hidden" htmlFor="home-post-draft">
+              Chia sẻ với lớp
+            </label>
+            <textarea
+              id="home-post-draft"
+              value={draft}
+              onChange={(event) => onDraftChange(event.target.value)}
+              placeholder={`${userName} đang nghĩ gì?`}
+              maxLength={280}
+              rows={3}
+            />
+            <label className="composer-topic" htmlFor="home-post-topic">
+              Chủ đề
+              <select
+                id="home-post-topic"
+                value={postTopic}
+                onChange={(event) => setPostTopic(event.target.value)}
+              >
+                {POST_TOPICS.map((topic) => (
+                  <option key={topic} value={topic}>
+                    {topic}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="composer-submit-row">
+              <span className="character-count">{draft.length}/280</span>
+              <button
+                className="publish-button"
+                type="submit"
+                disabled={!draft.trim()}
+              >
+                Đăng
+              </button>
+            </div>
+          </form>
+        )}
 
         {storageError && (
           <p className="storage-warning" role="status">
@@ -218,12 +258,14 @@ function HomePage({
 
         <NewsFeed
           posts={filteredPosts}
+          currentUserName={userName}
           hasAnyPosts={posts.length > 0}
           onReaction={onReaction}
           onComment={onComment}
           onShare={onShare}
           search={search}
           onSearch={onSearch}
+          totalPostCount={posts.length}
           sectionLabel={
             feedFilter === "popular"
               ? "ĐƯỢC QUAN TÂM NHIỀU"
